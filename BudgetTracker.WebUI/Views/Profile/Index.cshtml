@@ -1,0 +1,94 @@
+@model ProfileOverviewDto
+@{
+    ViewData["Title"] = "Profil";
+    int streakPct = Math.Min(100, (int)Math.Floor((decimal)Model.User.StreakCount * 100m / Math.Max(1, Model.StreakTarget)));
+}
+
+<div class="bt-page-header">
+    <h1>Profil ve Ayarlar</h1>
+</div>
+
+<div class="bt-profile-stack">
+    @* Hesap Bilgileri *@
+    <section class="bt-section">
+        <h2>Hesap bilgileri</h2>
+        <dl class="bt-kv-list">
+            <div>
+                <dt>Kullanıcı adı</dt>
+                <dd>@Model.User.Username</dd>
+            </div>
+            <div>
+                <dt>E-posta</dt>
+                <dd>@Model.User.Email</dd>
+            </div>
+            <div>
+                <dt>Üyelik tarihi</dt>
+                <dd>@Model.User.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</dd>
+            </div>
+        </dl>
+    </section>
+
+    @* Rozetler ve Düzenli Kayıtçı Sayacı (FR-12) *@
+    <section class="bt-section">
+        <h2>Rozetler</h2>
+
+        <div class="bt-streak-box">
+            <div class="bt-mini-head">
+                <strong>Düzenli Kayıtçı serisi</strong>
+                <span class="bt-num">@Model.User.StreakCount / @Model.StreakTarget gün</span>
+            </div>
+            <div class="bt-progress">
+                <div class="bt-progress-fill bar-primary" style="width: @streakPct%"></div>
+            </div>
+        </div>
+
+        <div class="bt-badges-grid">
+            @foreach (var b in Model.Badges)
+            {
+                <div class="bt-badge-card @(b.IsEarned ? "earned" : "locked")">
+                    <div class="bt-mini-head">
+                        <strong>@b.Name</strong>
+                        @if (b.IsEarned && b.EarnedAt.HasValue)
+                        {
+                            <span class="bt-badge-done">Kazanıldı · @b.EarnedAt.Value.ToLocalTime().ToString("dd.MM.yyyy")</span>
+                        }
+                        else
+                        {
+                            <span class="bt-muted bt-hint-sm">Henüz kazanılmadı</span>
+                        }
+                    </div>
+                    <p class="bt-muted bt-hint-sm">@b.Description</p>
+                </div>
+            }
+        </div>
+    </section>
+
+    @* Veri Yedekleme ve Geri Yükleme (FR-14) *@
+    <section class="bt-section">
+        <h2>Veri yedekleme</h2>
+        <p class="bt-muted bt-mb-16">
+            İşlem, limit, hedef ve rozet verilerini JSON olarak dışa aktarabilir veya mevcut yedeğinden geri yükleyebilirsin.
+            Şifre özeti dışa aktarılan dosyaya yazılmaz.
+        </p>
+
+        <div class="bt-backup-actions">
+            <a asp-controller="Profile" asp-action="Export" class="bt-btn bt-btn-secondary">JSON olarak dışa aktar</a>
+
+            <form method="post" asp-controller="Profile" asp-action="Import" enctype="multipart/form-data"
+                  class="bt-inline-form"
+                  onsubmit="return confirm('Mevcut veriler yedek dosyasındakilerle değiştirilecek. Devam edilsin mi?');">
+                @Html.AntiForgeryToken()
+                <input type="file" name="backupFile" accept=".json,application/json" class="bt-input bt-input-sm" required />
+                <button type="submit" class="bt-btn bt-btn-primary">Yedekten geri yükle</button>
+            </form>
+        </div>
+    </section>
+
+    @* Çıkış *@
+    <section class="bt-section">
+        <form method="post" asp-controller="Auth" asp-action="Logout">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="bt-link-danger">Çıkış yap</button>
+        </form>
+    </section>
+</div>

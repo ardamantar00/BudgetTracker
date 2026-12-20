@@ -1,0 +1,40 @@
+@model LoginDto
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Giriş Yap";
+    string? errorMsg = ViewBag.ErrorMessage as string;
+}
+
+<h1>Giriş yap</h1>
+<p class="bt-muted bt-mb-20">Hesabına giriş yaparak bütçeni yönetmeye devam et.</p>
+
+<form method="post" asp-controller="Auth" asp-action="Login" class="bt-stack" novalidate>
+    @Html.AntiForgeryToken()
+
+    <div class="bt-field">
+        <label for="Email">E-posta</label>
+        <input id="Email" name="Email" type="email" value="@Model.Email"
+               class="bt-input @(!string.IsNullOrEmpty(errorMsg) ? "is-invalid" : "")"
+               placeholder="ornek@eposta.com" autocomplete="email" required />
+    </div>
+
+    <div class="bt-field">
+        <div class="bt-label-row">
+            <label for="Password">Şifre</label>
+            <button type="button" class="bt-text-link" data-toggle-password="Password">Göster</button>
+        </div>
+        <input id="Password" name="Password" type="password"
+               class="bt-input @(!string.IsNullOrEmpty(errorMsg) ? "is-invalid" : "")"
+               autocomplete="current-password" required />
+        @if (!string.IsNullOrEmpty(errorMsg))
+        {
+            <span class="bt-field-error">@errorMsg</span>
+        }
+    </div>
+
+    <button type="submit" class="bt-btn bt-btn-primary bt-btn-full">Giriş yap</button>
+</form>
+
+<p class="bt-auth-switch">
+    Hesabın yok mu? <a asp-controller="Auth" asp-action="Register" class="bt-text-link">Kayıt ol</a>
+</p>

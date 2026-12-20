@@ -1,0 +1,19 @@
+@model List<AlertDto>
+
+@if (Model is not null && Model.Count > 0)
+{
+    <div class="bt-alert-stack">
+        @foreach (var alert in Model)
+        {
+            var cssClass = alert.Level == AlertLevel.KIRMIZI ? "bt-alert-danger" : "bt-alert-warning";
+            <div class="bt-alert-item @cssClass">
+                <div>
+                    <strong>@alert.Message</strong>
+                    <span class="bt-alert-sub">
+                        (@UiFormatHelper.FormatTl(alert.SpentAmount) / @UiFormatHelper.FormatTl(alert.LimitAmount) · %@alert.Ratio.ToString("0.##"))
+                    </span>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,10 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+<nav class="bt-mobile-nav" aria-label="Mobil gezinme">
+    <a asp-controller="Home" asp-action="Index" class="@(ctrl == "Home" ? "active" : "")">Özet</a>
+    <a asp-controller="Transactions" asp-action="Index" class="@(ctrl == "Transactions" ? "active" : "")">İşlemler</a>
+    <a asp-controller="Limits" asp-action="Index" class="@(ctrl == "Limits" ? "active" : "")">Limitler</a>
+    <a asp-controller="Goals" asp-action="Index" class="@(ctrl == "Goals" ? "active" : "")">Hedefler</a>
+    <a asp-controller="Profile" asp-action="Index" class="@(ctrl == "Profile" ? "active" : "")">Profil</a>
+</nav>
