@@ -1,0 +1,150 @@
+@model TransactionsPageViewModel
+@{
+    ViewData["Title"] = "İşlemler";
+    var months = UiFormatHelper.GetRecentMonths(12);
+}
+
+<div class="bt-page-header">
+    <h1>İşlemler</h1>
+</div>
+
+@* Hızlı Ekleme Satırı (Bölüm 8.2.3 - ayrı modal açılmaz) *@
+<section class="bt-quick-add-box">
+    <form method="post" asp-controller="Transactions" asp-action="Create" class="bt-quick-add-grid">
+        @Html.AntiForgeryToken()
+
+        <div class="bt-field">
+            <label for="Type">Tür</label>
+            <select id="Type" name="Type" class="bt-input">
+                <option value="@((int)TransactionType.GIDER)" selected>Gider</option>
+                <option value="@((int)TransactionType.GELIR)">Gelir</option>
+            </select>
+        </div>
+
+        <div class="bt-field">
+            <label for="AmountText">Tutar (TL)</label>
+            <input id="AmountText" name="AmountText" type="text" class="bt-input bt-num-input" placeholder="450,00" required />
+        </div>
+
+        <div class="bt-field">
+            <label for="Category">Kategori</label>
+            <select id="Category" name="Category" class="bt-input" required>
+                <option value="">Kategori seçin</option>
+                @foreach (var cat in Enum.GetValues<Category>())
+                {
+                    <option value="@((int)cat)">@cat.ToDisplayName()</option>
+                }
+            </select>
+        </div>
+
+        <div class="bt-field">
+            <label for="Date">Tarih</label>
+            <input id="Date" name="Date" type="date" class="bt-input"
+                   value="@DateTime.Now.ToString("yyyy-MM-dd")"
+                   max="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+        </div>
+
+        <div class="bt-field bt-grow">
+            <label for="Description">Açıklama</label>
+            <input id="Description" name="Description" type="text" class="bt-input" placeholder="İsteğe bağlı" maxlength="300" />
+        </div>
+
+        <div class="bt-quick-add-actions">
+            <label class="bt-checkbox">
+                <input type="checkbox" name="IsRecurring" value="true" />
+                <span>Her ay tekrarla</span>
+            </label>
+            <button type="submit" class="bt-btn bt-btn-primary">Ekle</button>
+        </div>
+    </form>
+</section>
+
+@* Filtreler (FR-05.2) *@
+<section class="bt-filter-bar">
+    <form method="get" asp-controller="Transactions" asp-action="Index" class="bt-filter-form">
+        <select name="type" class="bt-input" onchange="this.form.submit()">
+            <option value="">Tüm türler</option>
+            <option value="@((int)TransactionType.GELIR)" selected="@(Model.Filter.Type == TransactionType.GELIR)">Gelir</option>
+            <option value="@((int)TransactionType.GIDER)" selected="@(Model.Filter.Type == TransactionType.GIDER)">Gider</option>
+        </select>
+
+        <select name="category" class="bt-input" onchange="this.form.submit()">
+            <option value="">Tüm kategoriler</option>
+            @foreach (var cat in Enum.GetValues<Category>())
+            {
+                <option value="@((int)cat)" selected="@(Model.Filter.Category == cat)">@cat.ToDisplayName()</option>
+            }
+        </select>
+
+        <select name="month" class="bt-input" onchange="this.form.submit()">
+            <option value="">Tüm aylar</option>
+            @foreach (var m in months)
+            {
+                <option value="@m.Value" selected="@(Model.Filter.Month == m.Value)">@m.Label</option>
+            }
+        </select>
+
+        @if (Model.HasActiveFilter)
+        {
+            <a asp-controller="Transactions" asp-action="Index" class="bt-text-link">Filtreyi temizle</a>
+        }
+    </form>
+
+    <div class="bt-filter-summary bt-muted">
+        @Model.Transactions.Count işlem ·
+        Gelir: <strong class="bt-num text-income">@UiFormatHelper.FormatTl(Model.FilteredIncome)</strong> ·
+        Gider: <strong class="bt-num">@UiFormatHelper.FormatTl(Model.FilteredExpense)</strong>
+    </div>
+</section>
+
+@* İşlem Tablosu *@
+@if (Model.Transactions.Count == 0)
+{
+    <p class="bt-empty-state">
+        @(Model.HasActiveFilter ? "Filtreye uygun işlem bulunamadı" : "Henüz kayıtlı işleminiz yok")
+    </p>
+}
+else
+{
+    <p class="bt-hint-sm bt-muted">Düzenlemek veya silmek için herhangi bir işlem satırına tıklayın.</p>
+    <div class="bt-table-wrap">
+        <table class="bt-table bt-table-clickable">
+            <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Kategori</th>
+                    <th>Açıklama</th>
+                    <th class="bt-num">Tutar</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var tx in Model.Transactions)
+                {
+                    <tr class="tx-row"
+                        data-id="@tx.Id"
+                        data-type="@((int)tx.Type)"
+                        data-amount="@tx.Amount.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"))"
+                        data-category="@((int)tx.Category)"
+                        data-date="@tx.Date.ToString("yyyy-MM-dd")"
+                        data-description="@tx.Description"
+                        data-recurring="@tx.IsRecurring.ToString().ToLowerInvariant()">
+                        <td class="bt-nowrap">@tx.Date.ToString("dd.MM.yyyy")</td>
+                        <td class="bt-nowrap">
+                            <strong>@tx.CategoryName</strong>
+                            @if (tx.IsRecurring)
+                            {
+                                <span class="bt-tag">↻ her ay</span>
+                            }
+                        </td>
+                        <td class="bt-muted">@tx.Description</td>
+                        <td class="bt-num bt-nowrap @(tx.Type == TransactionType.GELIR ? "text-income" : "")">
+                            @(tx.Type == TransactionType.GELIR ? "+" : "−")@UiFormatHelper.FormatTl(tx.Amount)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@await Html.PartialAsync("Partials/_TransactionEditPanel")

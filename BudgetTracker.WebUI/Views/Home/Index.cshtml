@@ -1,0 +1,181 @@
+﻿@model DashboardOverviewDto
+@{
+    ViewData["Title"] = "Özet";
+    var months = UiFormatHelper.GetRecentMonths(12);
+    var selectedMonth = string.IsNullOrWhiteSpace(Model.Summary.Month)
+        ? months.First().Value
+        : Model.Summary.Month;
+}
+
+<div class="bt-page-header">
+    <div>
+        <form method="get" asp-controller="Home" asp-action="Index" class="bt-month-picker">
+            <label for="monthSelect" class="bt-sr-only">Ay seç</label>
+            <select id="monthSelect" name="month" class="bt-select-minimal" onchange="this.form.submit()">
+                @foreach (var m in months)
+                {
+                    <option value="@m.Value" selected="@(m.Value == selectedMonth)">@m.Label</option>
+                }
+            </select>
+        </form>
+    </div>
+    <a asp-controller="Transactions" asp-action="Index" class="bt-btn bt-btn-primary">+ İşlem ekle</a>
+</div>
+
+@await Html.PartialAsync("Partials/_LimitAlerts", Model.Alerts)
+
+<div class="bt-overview-grid">
+    @* Sol Sütun: Tek Odak Noktası, Günlük Sınır, Dağılım, Son İşlemler *@
+    <div class="bt-col-main">
+        <section class="bt-hero-balance">
+            <p class="bt-label-muted">Bu ay elinde kalan</p>
+            <div class="bt-hero-amount @(Model.Summary.MonthlyRemaining < 0 ? "text-danger" : "")">
+                @UiFormatHelper.FormatTl(Model.Summary.MonthlyRemaining)
+            </div>
+
+            @if (Model.DailySuggestion.Show)
+            {
+                <p class="bt-daily-hint @(Model.DailySuggestion.IsOverBudget ? "text-danger bt-bold" : "")">
+                    @Model.DailySuggestion.Message
+                </p>
+            }
+
+            <div class="bt-sub-metrics">
+                <div>
+                    <span class="bt-label-muted">Gelir</span>
+                    <strong class="bt-num text-income">@UiFormatHelper.FormatTl(Model.Summary.TotalIncome)</strong>
+                </div>
+                <div>
+                    <span class="bt-label-muted">Gider</span>
+                    <strong class="bt-num">@UiFormatHelper.FormatTl(Model.Summary.TotalExpense)</strong>
+                </div>
+                <div>
+                    <span class="bt-label-muted">Kullanılabilir bakiye</span>
+                    <strong class="bt-num">@UiFormatHelper.FormatTl(Model.Summary.AvailableBalance)</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="bt-section">
+            <div class="bt-section-header">
+                <h2>Gider dağılımı</h2>
+                <span class="bt-muted">@UiFormatHelper.FormatMonthTitle(selectedMonth)</span>
+            </div>
+            @await Html.PartialAsync("Partials/_CategoryDistributionBar", Model.CategoryDistribution)
+        </section>
+
+        <section class="bt-section">
+            <div class="bt-section-header">
+                <h2>Son işlemler</h2>
+                <a asp-controller="Transactions" asp-action="Index" class="bt-text-link">Tümünü gör</a>
+            </div>
+            @if (Model.RecentTransactions.Count == 0)
+            {
+                <p class="bt-muted">Henüz kayıtlı işleminiz yok</p>
+            }
+            else
+            {
+                <div class="bt-table-wrap">
+                    <table class="bt-table">
+                        <tbody>
+                            @foreach (var tx in Model.RecentTransactions)
+                            {
+                                <tr>
+                                    <td class="bt-muted bt-nowrap">@tx.Date.ToString("dd.MM.yyyy")</td>
+                                    <td>
+                                        <strong>@tx.CategoryName</strong>
+                                        @if (!string.IsNullOrWhiteSpace(tx.Description))
+                                        {
+                                            <span class="bt-muted"> · @tx.Description</span>
+                                        }
+                                        @if (tx.IsRecurring)
+                                        {
+                                            <span class="bt-tag" title="Her ay tekrarlar">↻ her ay</span>
+                                        }
+                                    </td>
+                                    <td class="bt-num bt-nowrap @(tx.Type == TransactionType.GELIR ? "text-income" : "")">
+                                        @(tx.Type == TransactionType.GELIR ? "+" : "−")@UiFormatHelper.FormatTl(tx.Amount)
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+
+    @* Sağ Sütun: Limitler ve Hedefler Özeti *@
+    <aside class="bt-col-side">
+        <section class="bt-section">
+            <div class="bt-section-header">
+                <h2>Aylık limitler</h2>
+                <a asp-controller="Limits" asp-action="Index" class="bt-text-link">Düzenle</a>
+            </div>
+            @if (Model.Limits.Count == 0)
+            {
+                <p class="bt-muted">Henüz tanımlı kategori limiti yok.</p>
+            }
+            else
+            {
+                <div class="bt-stack-sm">
+                    @foreach (var lim in Model.Limits)
+                    {
+                        var pct = Math.Min(lim.UsageRatio ?? 0m, 100m);
+                        var barClass = lim.AlertLevel == AlertLevel.KIRMIZI ? "bar-danger"
+                            : (lim.AlertLevel == AlertLevel.SARI ? "bar-warning" : "bar-primary");
+                        <div class="bt-mini-item">
+                            <div class="bt-mini-head">
+                                <span>@lim.CategoryName</span>
+                                <span class="bt-num bt-muted">
+                                    @UiFormatHelper.FormatTl(lim.SpentThisMonth) / @UiFormatHelper.FormatTl(lim.MonthlyLimit ?? 0)
+                                </span>
+                            </div>
+                            <div class="bt-progress">
+                                <div class="bt-progress-fill @barClass" style="width: @pct.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="bt-section">
+            <div class="bt-section-header">
+                <h2>Tasarruf hedefleri</h2>
+                <a asp-controller="Goals" asp-action="Index" class="bt-text-link">Yönet</a>
+            </div>
+            @if (Model.Goals.Count == 0)
+            {
+                <p class="bt-muted">Henüz tasarruf hedefi oluşturulmadı.</p>
+            }
+            else
+            {
+                <div class="bt-stack-sm">
+                    @foreach (var g in Model.Goals)
+                    {
+                        <div class="bt-mini-item">
+                            <div class="bt-mini-head">
+                                <span>
+                                    @g.Name
+                                    @if (g.IsCompleted)
+                                    {
+                                        <span class="bt-badge-done">Tamamlandı</span>
+                                    }
+                                </span>
+                                <span class="bt-num bt-muted">%@g.ProgressPercentage</span>
+                            </div>
+                            <div class="bt-progress">
+                                <div class="bt-progress-fill @(g.IsCompleted ? "bar-income" : "bar-primary")"
+                                     style="width: @g.ProgressPercentage%"></div>
+                            </div>
+                            <div class="bt-mini-foot bt-muted bt-num">
+                                @UiFormatHelper.FormatTl(g.SavedAmount) / @UiFormatHelper.FormatTl(g.TargetAmount)
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </aside>
+</div>

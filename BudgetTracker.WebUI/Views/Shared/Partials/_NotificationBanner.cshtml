@@ -1,0 +1,20 @@
+@if (TempData["BadgeMessage"] is string badgeMsg)
+{
+    <div class="bt-banner bt-banner-badge" role="status">@badgeMsg</div>
+}
+@if (TempData["SuccessMessage"] is string successMsg)
+{
+    <div class="bt-banner bt-banner-success" role="status">@successMsg</div>
+}
+@if (TempData["InfoMessage"] is string infoMsg)
+{
+    <div class="bt-banner bt-banner-info" role="status">@infoMsg</div>
+}
+@if (TempData["WarningMessage"] is string warnMsg)
+{
+    <div class="bt-banner bt-banner-warning" role="alert">@warnMsg</div>
+}
+@if (TempData["ErrorMessage"] is string errMsg)
+{
+    <div class="bt-banner bt-banner-danger" role="alert">@errMsg</div>
+}

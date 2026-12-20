@@ -1,0 +1,62 @@
+@model RegisterDto
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Kayıt Ol";
+    var fieldErrors = ViewBag.FieldErrors as Dictionary<string, string[]> ?? new Dictionary<string, string[]>();
+    string? generalError = ViewBag.ErrorMessage as string;
+    string? GetFieldError(string key) => fieldErrors.TryGetValue(key, out var arr) ? arr.FirstOrDefault() : null;
+}
+
+<h1>Kayıt ol</h1>
+<p class="bt-muted bt-mb-20">Birkaç saniyede ücretsiz hesabını oluştur.</p>
+
+@if (!string.IsNullOrEmpty(generalError) && fieldErrors.Count == 0)
+{
+    <div class="bt-banner bt-banner-danger">@generalError</div>
+}
+
+<form method="post" asp-controller="Auth" asp-action="Register" class="bt-stack" novalidate>
+    @Html.AntiForgeryToken()
+
+    <div class="bt-field">
+        <label for="Username">Kullanıcı adı</label>
+        <input id="Username" name="Username" type="text" value="@Model.Username"
+               class="bt-input @(GetFieldError("Username") != null ? "is-invalid" : "")"
+               placeholder="ör. ardamantar" required />
+        @if (GetFieldError("Username") is string uErr)
+        {
+            <span class="bt-field-error">@uErr</span>
+        }
+    </div>
+
+    <div class="bt-field">
+        <label for="Email">E-posta</label>
+        <input id="Email" name="Email" type="email" value="@Model.Email"
+               class="bt-input @(GetFieldError("Email") != null ? "is-invalid" : "")"
+               placeholder="ornek@eposta.com" required />
+        @if (GetFieldError("Email") is string eErr)
+        {
+            <span class="bt-field-error">@eErr</span>
+        }
+    </div>
+
+    <div class="bt-field">
+        <div class="bt-label-row">
+            <label for="Password">Şifre</label>
+            <button type="button" class="bt-text-link" data-toggle-password="Password">Göster</button>
+        </div>
+        <input id="Password" name="Password" type="password"
+               class="bt-input @(GetFieldError("Password") != null ? "is-invalid" : "")"
+               placeholder="En az 8 karakter, harf ve rakam" required />
+        @if (GetFieldError("Password") is string pErr)
+        {
+            <span class="bt-field-error">@pErr</span>
+        }
+    </div>
+
+    <button type="submit" class="bt-btn bt-btn-primary bt-btn-full">Kayıt ol</button>
+</form>
+
+<p class="bt-auth-switch">
+    Zaten hesabın var mı? <a asp-controller="Auth" asp-action="Login" class="bt-text-link">Giriş yap</a>
+</p>

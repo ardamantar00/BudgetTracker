@@ -1,0 +1,39 @@
+@model List<CategoryDistributionItemDto>
+@{
+    string[] palette = { "#1F5E4A", "#2F7D57", "#D49B2E", "#B83A32", "#4B6B60", "#7A8F85", "#9AA8A1" };
+}
+
+@if (Model is null || Model.Count == 0)
+{
+    <p class="bt-muted">Bu ay için gider kaydı yok</p>
+}
+else
+{
+    <div class="bt-stacked-bar" aria-label="Kategori dağılımı çubuğu">
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            var item = Model[i];
+            var color = palette[i % palette.Length];
+            <div class="bt-stacked-seg"
+                 style="width: @item.Percentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%; background-color: @color;"
+                 title="@item.CategoryName: @UiFormatHelper.FormatTl(item.Amount) (%@item.Percentage.ToString("0.00"))">
+            </div>
+        }
+    </div>
+
+    <ul class="bt-dist-list">
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            var item = Model[i];
+            var color = palette[i % palette.Length];
+            <li class="bt-dist-row">
+                <span class="bt-dist-label">
+                    <span class="bt-dot" style="background-color: @color;"></span>
+                    @item.CategoryName
+                </span>
+                <span class="bt-num">@UiFormatHelper.FormatTl(item.Amount)</span>
+                <span class="bt-num bt-muted">%@item.Percentage.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"))</span>
+            </li>
+        }
+    </ul>
+}
