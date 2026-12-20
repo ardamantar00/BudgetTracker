@@ -1,0 +1,133 @@
+@model GoalsPageViewModel
+@{
+    ViewData["Title"] = "Hedefler";
+}
+
+<div class="bt-page-header">
+    <h1>Tasarruf Hedefleri</h1>
+    <div class="bt-muted">
+        Kullanılabilir bakiye: <strong class="bt-num">@UiFormatHelper.FormatTl(Model.AvailableBalance)</strong>
+    </div>
+</div>
+
+<div class="bt-goals-grid">
+    @* Sol Sütun: Yeni Hedef + Hedef Listesi *@
+    <section class="bt-goals-list-col">
+        <form method="post" asp-controller="Goals" asp-action="Create" class="bt-card-form bt-stack-sm">
+            @Html.AntiForgeryToken()
+            <h3>Yeni hedef oluştur</h3>
+            <div class="bt-field">
+                <label for="Name">Hedef adı</label>
+                <input id="Name" name="Name" type="text" class="bt-input" placeholder="ör. Laptop" required />
+            </div>
+            <div class="bt-field">
+                <label for="TargetAmountText">Hedef tutarı (TL)</label>
+                <input id="TargetAmountText" name="TargetAmountText" type="text" class="bt-input bt-num-input" placeholder="25.000,00" required />
+            </div>
+            <button type="submit" class="bt-btn bt-btn-primary">Hedef oluştur</button>
+        </form>
+
+        <div class="bt-goal-items">
+            @if (Model.Goals.Count == 0)
+            {
+                <p class="bt-muted">Henüz bir hedef oluşturmadınız.</p>
+            }
+            else
+            {
+                @foreach (var g in Model.Goals)
+                {
+                    var active = Model.SelectedGoal?.Id == g.Id;
+                    <a asp-controller="Goals" asp-action="Index" asp-route-selectedId="@g.Id"
+                       class="bt-goal-item @(active ? "active" : "")">
+                        <div class="bt-mini-head">
+                            <strong>@g.Name</strong>
+                            <span class="bt-num">%@g.ProgressPercentage</span>
+                        </div>
+                        <div class="bt-progress">
+                            <div class="bt-progress-fill @(g.IsCompleted ? "bar-income" : "bar-primary")"
+                                 style="width: @g.ProgressPercentage%"></div>
+                        </div>
+                        <div class="bt-mini-foot bt-muted bt-num">
+                            @UiFormatHelper.FormatTl(g.SavedAmount) / @UiFormatHelper.FormatTl(g.TargetAmount)
+                            @if (g.IsCompleted)
+                            {
+                                <span class="bt-badge-done">Tamamlandı</span>
+                            }
+                        </div>
+                    </a>
+                }
+            }
+        </div>
+    </section>
+
+    @* Sağ Sütun: Seçili Hedef Detayı ve Para Ayırma *@
+    <section class="bt-goals-detail-col">
+        @if (Model.SelectedGoal is null)
+        {
+            <p class="bt-empty-state">Ayrıntılarını görmek ve para ayırmak için bir hedef oluşturun veya seçin.</p>
+        }
+        else
+        {
+            var goal = Model.SelectedGoal;
+            <div class="bt-goal-detail-card">
+                <div class="bt-section-header">
+                    <h2>@goal.Name</h2>
+                    <span class="bt-pill @(goal.IsCompleted ? "bt-pill-income" : "bt-pill-neutral")">@goal.StatusName</span>
+                </div>
+
+                <div class="bt-goal-big-nums">
+                    <div>
+                        <span class="bt-label-muted">Biriken</span>
+                        <strong class="bt-num">@UiFormatHelper.FormatTl(goal.SavedAmount)</strong>
+                    </div>
+                    <div>
+                        <span class="bt-label-muted">Hedef</span>
+                        <strong class="bt-num">@UiFormatHelper.FormatTl(goal.TargetAmount)</strong>
+                    </div>
+                    <div>
+                        <span class="bt-label-muted">Kalan</span>
+                        <strong class="bt-num">@UiFormatHelper.FormatTl(goal.RemainingAmount)</strong>
+                    </div>
+                </div>
+
+                <div class="bt-progress bt-progress-lg">
+                    <div class="bt-progress-fill @(goal.IsCompleted ? "bar-income" : "bar-primary")"
+                         style="width: @goal.ProgressPercentage%"></div>
+                </div>
+                <p class="bt-muted bt-mt-8">İlerleme: <strong>%@goal.ProgressPercentage</strong></p>
+
+                <hr class="bt-divider" />
+
+                @if (goal.IsCompleted)
+                {
+                    <p class="text-income bt-bold">Bu hedef tamamlandı, para ayrılamaz.</p>
+                }
+                else
+                {
+                    <form method="post" asp-controller="Goals" asp-action="Allocate" class="bt-allocate-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@goal.Id" />
+                        <div class="bt-field bt-grow">
+                            <label for="AllocateAmount">Ayrılacak tutar (TL)</label>
+                            <input id="AllocateAmount" name="AmountText" type="text" class="bt-input bt-num-input"
+                                   placeholder="ör. 2.000,00" required />
+                        </div>
+                        <button type="submit" class="bt-btn bt-btn-primary">Para ayır</button>
+                    </form>
+                    <p class="bt-hint-sm bt-muted">
+                        Kullanılabilir bakiyen @UiFormatHelper.FormatTl(Model.AvailableBalance). Bundan fazlasını ayıramazsın.
+                    </p>
+                }
+
+                <hr class="bt-divider" />
+
+                <form method="post" asp-controller="Goals" asp-action="Delete"
+                      onsubmit="return confirm('Bu hedef silinsin mi?');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@goal.Id" />
+                    <button type="submit" class="bt-link-danger">Hedefi sil</button>
+                </form>
+            </div>
+        }
+    </section>
+</div>

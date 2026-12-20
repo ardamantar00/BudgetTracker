@@ -1,0 +1,71 @@
+@* Sağdan açılan İşlem Düzenleme Paneli (Tasarım Dokümanı Bölüm 8.2.4) *@
+<div id="editPanelBackdrop" class="bt-drawer-backdrop" hidden></div>
+<aside id="editDrawer" class="bt-drawer" aria-hidden="true">
+    <div class="bt-drawer-header">
+        <h3>İşlemi Düzenle</h3>
+        <button type="button" id="closeEditDrawer" class="bt-btn-ghost" aria-label="Paneli kapat">✕</button>
+    </div>
+
+    <form id="editTransactionForm" method="post" asp-controller="Transactions" asp-action="Edit" class="bt-stack">
+        @Html.AntiForgeryToken()
+        <input type="hidden" id="editTxId" name="id" />
+
+        <div class="bt-field">
+            <label>Tür</label>
+            <div class="bt-radio-group">
+                <label class="bt-radio-pill">
+                    <input type="radio" name="Type" id="editTypeGider" value="@((int)TransactionType.GIDER)" />
+                    <span>Gider</span>
+                </label>
+                <label class="bt-radio-pill">
+                    <input type="radio" name="Type" id="editTypeGelir" value="@((int)TransactionType.GELIR)" />
+                    <span>Gelir</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="bt-field">
+            <label for="editAmountText">Tutar (TL)</label>
+            <input type="text" id="editAmountText" name="AmountText" class="bt-input bt-num-input" required />
+        </div>
+
+        <div class="bt-field">
+            <label for="editCategory">Kategori</label>
+            <select id="editCategory" name="Category" class="bt-input" required>
+                @foreach (var cat in Enum.GetValues<Category>())
+                {
+                    <option value="@((int)cat)">@cat.ToDisplayName()</option>
+                }
+            </select>
+        </div>
+
+        <div class="bt-field">
+            <label for="editDate">Tarih</label>
+            <input type="date" id="editDate" name="Date" class="bt-input" required />
+        </div>
+
+        <div class="bt-field">
+            <label for="editDescription">Açıklama</label>
+            <input type="text" id="editDescription" name="Description" class="bt-input" maxlength="300" />
+        </div>
+
+        <label class="bt-checkbox">
+            <input type="checkbox" id="editIsRecurring" name="IsRecurring" value="true" />
+            <span>Her ay tekrarla (kapatılırsa eski kopyalar silinmez)</span>
+        </label>
+
+        <div class="bt-drawer-actions">
+            <button type="submit" class="bt-btn bt-btn-primary">Kaydet</button>
+            <button type="button" id="cancelEditDrawer" class="bt-btn bt-btn-secondary">Vazgeç</button>
+        </div>
+    </form>
+
+    <hr class="bt-divider" />
+
+    <form id="deleteTransactionForm" method="post" asp-controller="Transactions" asp-action="Delete"
+          onsubmit="return confirm('Bu işlem silinsin mi?');">
+        @Html.AntiForgeryToken()
+        <input type="hidden" id="deleteTxId" name="id" />
+        <button type="submit" class="bt-link-danger">İşlemi sil</button>
+    </form>
+</aside>

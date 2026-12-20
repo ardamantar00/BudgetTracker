@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Budget Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="bt-auth-body">
+    <main class="bt-auth-shell">
+        <section class="bt-auth-form-col">
+            <div class="bt-brand-header">
+                <span class="bt-brand-mark">BT</span>
+                <span class="bt-brand-name">Budget Tracker</span>
+            </div>
+            @await Html.PartialAsync("Partials/_NotificationBanner")
+            @RenderBody()
+        </section>
+
+        <aside class="bt-auth-info-col">
+            <div class="bt-auth-info-inner">
+                <p class="bt-kicker">KİŞİSEL BÜTÇE VE HARCAMA TAKİBİ</p>
+                <h2>Paranın nereye gittiğini tek bakışta gör.</h2>
+                <p class="bt-muted">
+                    Gelir ve giderlerini saniyeler içinde kaydet, kategorilere aylık limit koy,
+                    limit aşımında kademeli uyarı al ve tasarruf hedeflerinle rozet kazan.
+                </p>
+                <ul class="bt-feature-list">
+                    <li>Ay ortasında günlük harcama sınırı önerisi</li>
+                    <li>%80 sarı ve %100 üstü kırmızı limit uyarıları</li>
+                    <li>Kuruş hassasiyetinde sıfır sapmalı hesaplama</li>
+                    <li>JSON ile tek tıkla veri yedekleme ve geri yükleme</li>
+                </ul>
+                <p class="bt-privacy-note">
+                    Verilerin yerel SQLite veritabanında kullanıcı hesabına özel olarak saklanır;
+                    şifreler SHA-256 ile özetlenir.
+                </p>
+            </div>
+        </aside>
+    </main>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

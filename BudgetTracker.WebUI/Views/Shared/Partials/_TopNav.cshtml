@@ -1,0 +1,24 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var username = Context.Session.GetString("Username") ?? "Hesap";
+}
+<header class="bt-topbar">
+    <div class="bt-container bt-topbar-inner">
+        <a asp-controller="Home" asp-action="Index" class="bt-brand">
+            <span class="bt-brand-mark">BT</span>
+            <span>Budget Tracker</span>
+        </a>
+
+        <nav class="bt-nav" aria-label="Ana gezinme">
+            <a asp-controller="Home" asp-action="Index" class="bt-nav-link @(ctrl == "Home" ? "active" : "")">Özet</a>
+            <a asp-controller="Transactions" asp-action="Index" class="bt-nav-link @(ctrl == "Transactions" ? "active" : "")">İşlemler</a>
+            <a asp-controller="Limits" asp-action="Index" class="bt-nav-link @(ctrl == "Limits" ? "active" : "")">Limitler</a>
+            <a asp-controller="Goals" asp-action="Index" class="bt-nav-link @(ctrl == "Goals" ? "active" : "")">Hedefler</a>
+        </nav>
+
+        <a asp-controller="Profile" asp-action="Index" class="bt-profile-link @(ctrl == "Profile" ? "active" : "")">
+            <span class="bt-avatar">@username.Substring(0, 1).ToUpperInvariant()</span>
+            <span>@username</span>
+        </a>
+    </div>
+</header>

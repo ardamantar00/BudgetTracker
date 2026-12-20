@@ -1,0 +1,102 @@
+@model LimitsPageViewModel
+@{
+    ViewData["Title"] = "Limitler";
+    var months = UiFormatHelper.GetRecentMonths(12);
+}
+
+<div class="bt-page-header">
+    <h1>Aylık Limitler</h1>
+    <form method="get" asp-controller="Limits" asp-action="Index">
+        <select name="month" class="bt-select-minimal" onchange="this.form.submit()">
+            @foreach (var m in months)
+            {
+                <option value="@m.Value" selected="@(m.Value == Model.SelectedMonth)">@m.Label</option>
+            }
+        </select>
+    </form>
+</div>
+
+@await Html.PartialAsync("Partials/_LimitAlerts", Model.Alerts)
+
+<div class="bt-table-wrap">
+    <table class="bt-table">
+        <thead>
+            <tr>
+                <th>Kategori</th>
+                <th>Aylık Limit (TL)</th>
+                <th class="bt-num">Bu Ay Harcanan</th>
+                <th>Kullanım</th>
+                <th>Durum</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                var pct = Math.Min(row.UsageRatio ?? 0m, 100m);
+                var barClass = row.AlertLevel == AlertLevel.KIRMIZI ? "bar-danger"
+                    : (row.AlertLevel == AlertLevel.SARI ? "bar-warning" : "bar-primary");
+                var rowHighlight = row.AlertLevel == AlertLevel.KIRMIZI ? "row-danger"
+                    : (row.AlertLevel == AlertLevel.SARI ? "row-warning" : "");
+                <tr class="@rowHighlight">
+                    <td><strong>@row.CategoryName</strong></td>
+                    <td>
+                        <div class="bt-inline-limit">
+                            <form method="post" asp-controller="Limits" asp-action="Upsert" class="bt-inline-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="Category" value="@((int)row.Category)" />
+                                <input type="hidden" name="month" value="@Model.SelectedMonth" />
+                                <input type="text" name="MonthlyLimitText"
+                                       value="@(row.MonthlyLimit.HasValue ? row.MonthlyLimit.Value.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) : "")"
+                                       placeholder="Limit belirle"
+                                       class="bt-input bt-input-sm bt-num-input" />
+                                <button type="submit" class="bt-btn bt-btn-primary bt-btn-sm">Kaydet</button>
+                            </form>
+                            @if (row.MonthlyLimit.HasValue)
+                            {
+                                <form method="post" asp-controller="Limits" asp-action="Delete">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="category" value="@((int)row.Category)" />
+                                    <input type="hidden" name="month" value="@Model.SelectedMonth" />
+                                    <button type="submit" class="bt-text-link bt-muted" title="Limiti kaldır">Kaldır</button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                    <td class="bt-num bt-nowrap">@UiFormatHelper.FormatTl(row.SpentThisMonth)</td>
+                    <td style="min-width: 150px;">
+                        @if (row.UsageRatio.HasValue)
+                        {
+                            <div class="bt-progress">
+                                <div class="bt-progress-fill @barClass" style="width: @pct.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                            </div>
+                            <span class="bt-muted bt-hint-sm">%@row.UsageRatio.Value.ToString("0.##")</span>
+                        }
+                        else
+                        {
+                            <span class="bt-muted">—</span>
+                        }
+                    </td>
+                    <td class="bt-nowrap">
+                        @if (row.AlertLevel == AlertLevel.KIRMIZI)
+                        {
+                            <span class="bt-pill bt-pill-danger">@row.StatusText</span>
+                        }
+                        else if (row.AlertLevel == AlertLevel.SARI)
+                        {
+                            <span class="bt-pill bt-pill-warning">@row.StatusText</span>
+                        }
+                        else
+                        {
+                            <span class="bt-muted">@row.StatusText</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="bt-legend bt-muted">
+    <span><span class="bt-dot" style="background:#D49B2E;"></span> Sarı: Limitin %80–%100'ü kullanıldı</span>
+    <span><span class="bt-dot" style="background:#B83A32;"></span> Kırmızı: Limit %100'ü aştı</span>
+</div>
