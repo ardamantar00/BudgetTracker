@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="BudgetTracker.Business/BudgetTracker.Business.csproj" />
+  <Project Path="BudgetTracker.DataAccess/BudgetTracker.DataAccess.csproj" />
+  <Project Path="BudgetTracker.Entities/BudgetTracker.Entities.csproj" />
+  <Project Path="BudgetTracker.Tests/BudgetTracker.Tests.csproj" />
+  <Project Path="BudgetTracker.WebApi/BudgetTracker.WebApi.csproj" />
+  <Project Path="BudgetTracker.WebUI/BudgetTracker.WebUI.csproj" />
+</Solution>

@@ -1,0 +1,20 @@
+## .NET / Visual Studio / Rider
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+.idea/
+TestResults/
+*.trx
+*.coverage
+
+## SQLite local databases
+*.db
+*.db-shm
+*.db-wal
+
+## OS / Misc
+.DS_Store
+Thumbs.db
