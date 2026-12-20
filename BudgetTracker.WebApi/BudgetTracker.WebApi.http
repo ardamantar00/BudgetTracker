@@ -1,0 +1,6 @@
+@BudgetTracker.WebApi_HostAddress = http://localhost:5291
+
+GET {{BudgetTracker.WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
